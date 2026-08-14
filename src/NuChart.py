@@ -356,7 +356,7 @@ class NuChart():
     plt.savefig(name,
             bbox_inches='tight', dpi=dpi, pad_inches=0)
     
-  def highlight_candidates(self, candidates, marker="*", color="r", label = None, legend=True):
+  def highlight_candidates(self, candidates, marker="*", color="r", label = None, legend=True, **legend_kwargs):
     Z_values, A_values = zip(*candidates)
     Z_values = np.array(Z_values)
     A_values = np.array(A_values)
@@ -367,7 +367,7 @@ class NuChart():
       self.candidate_labels.append(label)
     self.ax.scatter(N_values, Z_values, marker=marker, color=color, zorder=30)
     if legend:
-      self.add_candidate_legend()
+      self.add_candidate_legend(**legend_kwargs)
       
     
 
