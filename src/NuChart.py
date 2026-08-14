@@ -305,13 +305,15 @@ class NuChart():
                         fontsize=self.legend_size, frameon=False)
     self.ax.add_artist(legend)
 
-  def add_candidate_legend(self):
+  def add_candidate_legend(self, **kwargs):
     legend_elements = [Line2D([0], [0], marker=marker, label=label,
-                              color=color, markersize=15, linestyle='none') 
-                              for marker, label, color in 
+                              color=color, markersize=15, linestyle='none')
+                              for marker, label, color in
                               zip(self.candidate_markers, self.candidate_labels,self.candidate_colors)]
-    legend = plt.legend(handles=legend_elements, loc='lower center',
-                        fontsize=self.legend_size, frameon=False)
+    kwargs.setdefault('loc', 'lower center')
+    kwargs.setdefault('fontsize', self.legend_size)
+    kwargs.setdefault('frameon', False)
+    legend = plt.legend(handles=legend_elements, **kwargs)
     self.ax.add_artist(legend)
 
 
