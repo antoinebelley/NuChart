@@ -82,6 +82,9 @@ class NuChart():
     self.candidate_colors = []
     self.candidate_labels = []
     self.legend_size = 14
+    self.magic_number_size = 10
+    self.ticklabel_size = 12
+    self.label_size = 16
     self._create_base_plot(figsize=figsize, shadow=shadow)
 
 
@@ -142,10 +145,10 @@ class NuChart():
                     cmap=cmap, edgecolors='w', linewidth=self.edgewidth, alpha=self.alpha, zorder=20)
 
     # Set labels
-    self.ax.set_xlabel('N', fontsize=16)
-    self.ax.set_ylabel('Z', fontsize=16)
+    self.ax.set_xlabel('N', fontsize=self.label_size)
+    self.ax.set_ylabel('Z', fontsize=self.label_size)
     # Set ticks
-    self.ax.tick_params(axis='both', which='major', labelsize=12)
+    self.ax.tick_params(axis='both', which='major', labelsize=self.ticklabel_size)
     if self.base_legend:
       self.add_base_legend()
 
@@ -214,14 +217,14 @@ class NuChart():
       if p < self.ylim:
         self.ax.plot([pmin, pmax], [p, p], color='darkgrey',
                 linestyle="--", lw=2, alpha=0.9, zorder=30)
-        text = self.ax.text(pmin-1, p-0.5, f'Z={p}', color='k', fontsize=10, ha="right")
+        text = self.ax.text(pmin-1, p-0.5, f'Z={p}', color='k', fontsize=self.magic_number_size, ha="right")
         text_autoremove(self.ax, text, self.xlim, self.ylim)
     for n, nmin, nmax in zip(neutron_magic, neutron_line_min, neutron_line_max):
       if n < self.xlim:
         self.ax.plot([n, n], [nmin, nmax],  color='darkgrey',
                 linestyle="--", lw=2, alpha=0.9, zorder=30)
         # if n >= minnlabel:
-        text = self.ax.text(n-4, nmin-2, f'N={n}', color='k', fontsize=10)
+        text = self.ax.text(n-4, nmin-2, f'N={n}', color='k', fontsize=self.magic_number_size)
         # !!! get the extent of the text
         text_autoremove(self.ax, text, self.xlim, self.ylim)
 
