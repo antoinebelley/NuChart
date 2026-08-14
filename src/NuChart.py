@@ -83,6 +83,9 @@ class NuChart():
     self.candidate_colors = []
     self.candidate_labels = []
     self.legend_size = 14
+    self.magic_number_size = 10
+    self.ticklabel_size = 12
+    self.label_size = 16
     self._create_base_plot(figsize=figsize, shadow=shadow)
 
 
@@ -143,10 +146,10 @@ class NuChart():
                     cmap=cmap, edgecolors='w', linewidth=self.edgewidth, alpha=self.alpha, zorder=20)
 
     # Set labels
-    self.ax.set_xlabel('N', fontsize=16)
-    self.ax.set_ylabel('Z', fontsize=16)
+    self.ax.set_xlabel('N', fontsize=self.label_size)
+    self.ax.set_ylabel('Z', fontsize=self.label_size)
     # Set ticks
-    self.ax.tick_params(axis='both', which='major', labelsize=12)
+    self.ax.tick_params(axis='both', which='major', labelsize=self.ticklabel_size)
     if self.base_legend:
       self.add_base_legend()
 
@@ -215,14 +218,14 @@ class NuChart():
       if p < self.ylim:
         self.ax.plot([pmin, pmax], [p, p], color='darkgrey',
                 linestyle="--", lw=2, alpha=0.9, zorder=30)
-        text = self.ax.text(pmin-1, p-0.5, f'Z={p}', color='k', fontsize=10, ha="right")
+        text = self.ax.text(pmin-1, p-0.5, f'Z={p}', color='k', fontsize=self.magic_number_size, ha="right")
         text_autoremove(self.ax, text, self.xlim, self.ylim)
     for n, nmin, nmax in zip(neutron_magic, neutron_line_min, neutron_line_max):
       if n < self.xlim:
         self.ax.plot([n, n], [nmin, nmax],  color='darkgrey',
                 linestyle="--", lw=2, alpha=0.9, zorder=30)
         # if n >= minnlabel:
-        text = self.ax.text(n-4, nmin-2, f'N={n}', color='k', fontsize=10)
+        text = self.ax.text(n-4, nmin-2, f'N={n}', color='k', fontsize=self.magic_number_size)
         # !!! get the extent of the text
         text_autoremove(self.ax, text, self.xlim, self.ylim)
 
@@ -303,14 +306,15 @@ class NuChart():
                         fontsize=self.legend_size, frameon=False)
     self.ax.add_artist(legend)
 
-  def add_candidate_legend(self, title=None, loc='lower center'):
+  def add_candidate_legend(self, **kwargs):
     legend_elements = [Line2D([0], [0], marker=marker, label=label,
-                              color=color, markersize=15, linestyle='none') 
-                              for marker, label, color in 
+                              color=color, markersize=15, linestyle='none')
+                              for marker, label, color in
                               zip(self.candidate_markers, self.candidate_labels,self.candidate_colors)]
-    legend = plt.legend(handles=legend_elements, loc=loc,
-                        fontsize=self.legend_size, frameon=False,
-                        title=title, title_fontsize=self.legend_size+2)
+    kwargs.setdefault('loc', 'lower center')
+    kwargs.setdefault('fontsize', self.legend_size)
+    kwargs.setdefault('frameon', False)
+    legend = plt.legend(handles=legend_elements, **kwargs)
     self.ax.add_artist(legend)
 
 
@@ -353,7 +357,7 @@ class NuChart():
     plt.savefig(name,
             bbox_inches='tight', dpi=dpi, pad_inches=0)
     
-  def highlight_candidates(self, candidates, marker="*", color="r", label = None, alpha=1, legend=True):
+  def highlight_candidates(self, candidates, marker="*", color="r", label = None, legend=True, **legend_kwargs):
     Z_values, A_values = zip(*candidates)
     Z_values = np.array(Z_values)
     A_values = np.array(A_values)
@@ -364,7 +368,7 @@ class NuChart():
       self.candidate_labels.append(label)
     self.ax.scatter(N_values, Z_values, marker=marker, color=color, zorder=30, alpha=alpha)
     if legend:
-      self.add_candidate_legend()
+      self.add_candidate_legend(**legend_kwargs)
       
   def plot_HardyTowner(self, HT15=True, HT23=True, NeqZ=True):
     candidates_HT15_parent = [(6,10), (8,14), (12,22), (13,26), (14,26), (17,34), (18,34), (19,38), (20,38), (21,42), (23,46), (25,50), (27,54), (31,62), (37,74) ] 
